@@ -1,0 +1,86 @@
+﻿{% extends 'base.html' %}
+{% block title %}催还清单 · 图书借阅{% endblock %}
+{% block content %}
+<h1>催还清单 <small>{{ notices|length }} 位读者 · {{ summary['count'] }} 册逾期</small></h1>
+<p class="sub">按读者汇总逾期图书和预估罚金，每条通知可以直接复制发出去；罚金在读者还书时由存储过程按实际天数结算。</p>
+
+<div class="filters">
+  <a class="btn-link" href="{{ url_for('library.overdue') }}">返回逾期清单</a>
+  <a class="btn-link" href="{{ url_for('library.overdue_export') }}">导出 CSV</a>
+  <button type="button" class="primary" id="copyAll">复制全部文案</button>
+  <span class="count">预估罚金合计 {{ summary['fine'] }} 元</span>
+</div>
+
+{% for n in notices %}
+<div class="card">
+  <h2>{{ n.name }} <small>{{ n.reader_no }} · {{ n.phone or '未登记联系方式' }} · 共 {{ n['books']|length }} 册 · 预估 {{ n.fine }} 元</small></h2>
+  <table>
+    <thead><tr><th>借阅编号</th><th>书名</th><th>应还日期</th><th>逾期天数</th><th>预估罚金</th></tr></thead>
+    <tbody>
+      {% for i in n['books'] %}
+      <tr>
+        <td>{{ i.borrow_id }}</td>
+        <td>{{ i.title }}</td>
+        <td>{{ i.due_date }}</td>
+        <td class="warn">{{ i.overdue_days }}</td>
+        <td>{{ i.fine_est }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="sub">可直接复制的催还文案：</p>
+  <textarea rows="3" readonly class="notice-text" style="width:100%">{{ n.text }}</textarea>
+  <p><button type="button" class="copy-btn" data-index="{{ loop.index0 }}">复制这一段</button></p>
+</div>
+{% else %}
+<div class="card"><p>当前没有需要催还的记录。</p></div>
+{% endfor %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    // http://127.0.0.1 不是安全上下文的情况，退回老办法
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return Promise.resolve();
+  }
+
+  function flashBtn(btn, text) {
+    var old = btn.textContent;
+    btn.textContent = text;
+    setTimeout(function () { btn.textContent = old; }, 1500);
+  }
+
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var boxes = document.querySelectorAll('.notice-text');
+      var box = boxes[parseInt(btn.dataset.index, 10)];
+      if (!box) return;
+      copyText(box.value).then(function () { flashBtn(btn, '已复制'); });
+    });
+  });
+
+  var all = document.getElementById('copyAll');
+  if (all) {
+    all.addEventListener('click', function () {
+      var boxes = document.querySelectorAll('.notice-text');
+      var parts = [];
+      boxes.forEach(function (b) { if (b.value.trim()) parts.push(b.value.trim()); });
+      if (!parts.length) { flashBtn(all, '没有可复制的文案'); return; }
+      copyText(parts.join('\n\n')).then(function () {
+        flashBtn(all, '已复制 ' + parts.length + ' 段');
+      });
+    });
+  }
+</script>
+{% endblock %}

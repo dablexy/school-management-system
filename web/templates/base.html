@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}校园管理系统{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><a href="{{ url_for('home') }}">校园管理系统</a></div>
+  <nav>
+    {% if user %}
+      <a href="{{ url_for('home') }}">首页</a>
+      {% if user.role in (1, 2) %}
+        <a href="{{ url_for('school.students') }}">学生信息</a>
+        <a href="{{ url_for('exam.index') }}">成绩分析</a>
+        <a href="{{ url_for('exam.trend') }}">趋势对比</a>
+        <a href="{{ url_for('exam.transcript_verify') }}">成绩单核验</a>
+      {% endif %}
+      {% if user.role == 3 %}
+        <a href="{{ url_for('school.student_detail', student_no=user.student_no) }}">我的信息</a>
+        <a href="{{ url_for('school.my_courses') }}">我的课程</a>
+        <a href="{{ url_for('exam.mine') }}">我的成绩</a>
+      {% endif %}
+      <a href="{{ url_for('library.books') }}">图书列表</a>
+      {% if user.role in (1, 4) %}
+        <a href="{{ url_for('library.loans') }}">借阅记录</a>
+        <a href="{{ url_for('library.overdue') }}">逾期清单</a>
+        <a href="{{ url_for('library.overdue_notices') }}">催还清单</a>
+        <a href="{{ url_for('library.reserves') }}">预约管理</a>
+        <a href="{{ url_for('library.stats') }}">馆藏统计</a>
+        <a href="{{ url_for('library.readers') }}">读者管理</a>
+      {% else %}
+        <a href="{{ url_for('me.loans') }}">我的借阅</a>
+        <a href="{{ url_for('me.reserves') }}">我的预约</a>
+      {% endif %}
+      {% if user.role == 1 %}
+        <a href="{{ url_for('school.enroll') }}">选课管理</a>
+        <a href="{{ url_for('school.courses') }}">课程教师</a>
+        <a href="{{ url_for('admin.users') }}">用户管理</a>
+        <a href="{{ url_for('admin.logs') }}">操作日志</a>
+        <a href="{{ url_for('access.index') }}">访问信息</a>
+      {% endif %}
+      <span class="who">{{ user.real_name }}<em>{{ ROLE_LABELS[user.role] }}</em></span>
+      <a href="{{ url_for('me.index') }}">个人中心</a>
+      <a href="{{ url_for('msg.inbox') }}">消息{% if unread_notices %}<span class="badge">{{ unread_notices }}</span>{% endif %}</a>
+      <a class="logout" href="{{ url_for('auth.logout') }}">退出</a>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}">登录</a>
+      <a href="{{ url_for('auth.register') }}">注册</a>
+    {% endif %}
+  </nav>
+</header>
+
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% if msgs %}
+      <div class="flashes">
+        {% for cat, msg in msgs %}
+          <div class="flash {{ cat }}">{{ msg }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer>Python 与数据库技术综合实践 · 三个子系统统一门户</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

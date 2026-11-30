@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}我的课程 · 学生信息{% endblock %}
+{% block content %}
+<h1>我的课程 <small>{{ rows|length }} 门</small></h1>
+<p class="sub">管理员给你选的课都在这里；已经录了成绩的会直接显示分数，没录的显示“待录入”。</p>
+
+{% if summary and summary['count'] is defined %}
+<div class="stats">
+  <div class="stat"><b>{{ summary['count'] }}</b><span>已录成绩条数</span></div>
+  <div class="stat"><b>{{ summary['avg'] }}</b><span>平均分</span></div>
+  <div class="stat"><b>{{ summary['pass_count'] }}</b><span>及格门数</span></div>
+</div>
+{% endif %}
+
+<table data-count="{{ rows|length }}">
+  <thead><tr><th>学期</th><th>课程编号</th><th>课程名称</th><th>学分</th><th>任课教师</th><th>成绩</th></tr></thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.term }}</td>
+      <td>{{ r.course_no }}</td>
+      <td>{{ r.course_name }}</td>
+      <td>{{ r.credit }}</td>
+      <td>{{ r.teacher_name or '—' }}</td>
+      <td>{% if r.score is none %}<span class="sub">待录入</span>{% else %}{{ r.score }}{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="empty">管理员还没有给你选课，先联系管理员在“选课管理”里添加</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

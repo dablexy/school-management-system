@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}登录 · 校园管理系统{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h2>登录</h2>
+  <form method="post" class="form">
+    <label>用户名
+      <input type="text" name="username" value="{{ username or '' }}" required autofocus>
+    </label>
+    <label>密码
+      <input type="password" name="password" required>
+    </label>
+    <button type="submit" class="primary">登录</button>
+  </form>
+  <p class="hint">还没有账号？<a href="{{ url_for('auth.register') }}">去注册</a></p>
+  <p class="hint">演示账号：admin / admin123，teacher01 / 123456，2507112020202 / 123456，lib01 / 123456</p>
+</div>
+{% endblock %}

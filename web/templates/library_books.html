@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}图书列表 · 图书借阅{% endblock %}
+{% block content %}
+<h1>图书列表</h1>
+
+<form class="filters" method="get" action="{{ url_for('library.books') }}">
+  <input type="text" name="keyword" placeholder="书名 / 作者 / ISBN" value="{{ keyword }}">
+  <select name="category_id">
+    <option value="">全部分类</option>
+    {% for c in categories %}
+      <option value="{{ c.id }}" {% if category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+    {% endfor %}
+  </select>
+  <label class="chk"><input type="checkbox" name="only_avail" value="1" {% if only_avail %}checked{% endif %}>只看有库存</label>
+  <button type="submit" class="primary">查询</button>
+  {% if user.role in (1, 4) %}
+    <a class="btn-link" href="{{ url_for('library.book_new') }}">＋ 新增图书</a>
+  {% endif %}
+  <span class="count">共 {{ data.total }} 本</span>
+</form>
+
+{% if user.role in (2, 3) %}
+  {% if bound_reader %}
+    <div class="tip">你的读者号：{{ bound_reader.reader_no }}（{{ bound_reader.name }}），点“借这本”直接借到你名下。</div>
+  {% else %}
+    <div class="tip">你还没有绑定读者号，<a href="{{ url_for('me.index') }}">去个人中心绑定</a>后就能自助借书。</div>
+  {% endif %}
+{% else %}
+  <div class="tip">代借：在右侧填读者号（reader 表的 reader_no），点“借这本”。</div>
+{% endif %}
+
+<table data-count="{{ data.total }}">
+  <thead>
+    <tr><th>书名</th><th>作者</th><th>分类</th><th>ISBN</th><th>库存</th><th>借书</th></tr>
+  </thead>
+  <tbody>
+    {% for b in data.rows %}
+    <tr>
+      <td>{{ b.title }}</td>
+      <td>{{ b.author or '—' }}</td>
+      <td>{{ b.category_name }}</td>
+      <td>{{ b.isbn }}</td>
+      <td>
+        {% if b.stock_available > 0 %}
+          <span class="ok">{{ b.stock_available }} / {{ b.stock_total }}</span>
+        {% else %}
+          <span class="warn">{{ b.stock_available }} / {{ b.stock_total }}</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if b.stock_available > 0 %}
+          <form class="inline" method="post" action="{{ url_for('library.borrow') }}">
+            <input type="hidden" name="book_id" value="{{ b.id }}">
+            {% if user.role in (1, 4) %}
+              <input type="text" name="reader_no" placeholder="读者号" size="12" required>
+            {% endif %}
+            <button type="submit">借这本</button>
+          </form>
+        {% elif user.role in (2, 3) and bound_reader %}
+          <form class="inline" method="post" action="{{ url_for('library.reserve') }}">
+            <input type="hidden" name="book_id" value="{{ b.id }}">
+            <button type="submit">预约</button>
+          </form>
+        {% else %}
+          <span class="muted">暂时借不到</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="empty">没有符合条件的图书</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if data.total_pages > 1 %}
+<div class="pager">
+  {% if data.page > 1 %}
+    <a href="{{ url_for('library.books', keyword=keyword, category_id=category_id, only_avail='1' if only_avail else '', page=data.page-1) }}">上一页</a>
+  {% endif %}
+  <span>第 {{ data.page }} / {{ data.total_pages }} 页</span>
+  {% if data.page < data.total_pages %}
+    <a href="{{ url_for('library.books', keyword=keyword, category_id=category_id, only_avail='1' if only_avail else '', page=data.page+1) }}">下一页</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

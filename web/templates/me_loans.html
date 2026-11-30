@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}我的借阅{% endblock %}
+{% block content %}
+<h1>我的借阅 <small>读者号 {{ reader_no }}</small></h1>
+
+<form class="filters" method="get" action="{{ url_for('me.loans') }}">
+  <select name="status">
+    <option value="">全部状态</option>
+    <option value="1" {% if status == 1 %}selected{% endif %}>在借</option>
+    <option value="2" {% if status == 2 %}selected{% endif %}>已还</option>
+    <option value="3" {% if status == 3 %}selected{% endif %}>逾期未还</option>
+    <option value="4" {% if status == 4 %}selected{% endif %}>丢失</option>
+  </select>
+  <button type="submit" class="primary">筛选</button>
+  <span class="count">共 {{ data.total }} 条</span>
+  <a href="{{ url_for('library.overdue') }}">我的逾期</a>
+</form>
+
+{% if due_rows %}
+<div class="tip">
+  <b>即将到期：</b>
+  {% for r in due_rows %}
+    《{{ r.title }}》{{ r.due_date }}（还剩 {{ r.left_days }} 天{% if r.left_days == 0 %}，今天到期{% endif %}）{% if not loop.last %}；{% endif %}
+  {% endfor %}
+  —— 记得归还或点“续借”。
+</div>
+{% endif %}
+
+<table>
+  <thead>
+    <tr><th>编号</th><th>书名</th><th>借出</th><th>应还</th><th>归还</th><th>状态</th><th>罚金</th><th>续借</th><th>操作</th></tr>
+  </thead>
+  <tbody>
+    {% for b in data.rows %}
+    <tr>
+      <td>{{ b.id }}</td>
+      <td>{{ b.title }}</td>
+      <td>{{ b.borrow_date }}</td>
+      <td>{{ b.due_date }}</td>
+      <td>{{ b.return_date or '—' }}</td>
+      <td>{% if b.status == 1 %}在借{% elif b.status == 2 %}已还{% elif b.status == 3 %}逾期未还{% else %}丢失{% endif %}</td>
+      <td>{{ b.fine }}</td>
+      <td>
+        {% if b.status == 1 %}
+          <form class="inline" method="post" action="{{ url_for('library.renew', borrow_id=b.id) }}">
+            <button type="submit" {% if b.renew_count >= 2 %}disabled{% endif %}>续借</button>
+            <span class="muted">已续 {{ b.renew_count }} 次</span>
+          </form>
+        {% else %}—{% endif %}
+      </td>
+      <td>
+        {% if b.status == 1 %}
+          <form class="inline" method="post" action="{{ url_for('library.return_book', borrow_id=b.id) }}">
+            <button type="submit">还书</button>
+          </form>
+        {% else %}—{% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="9" class="empty">还没有借阅记录</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if data.total_pages > 1 %}
+<div class="pager">
+  {% if data.page > 1 %}<a href="{{ url_for('me.loans', status=status, page=data.page-1) }}">上一页</a>{% endif %}
+  <span>第 {{ data.page }} / {{ data.total_pages }} 页</span>
+  {% if data.page < data.total_pages %}<a href="{{ url_for('me.loans', status=status, page=data.page+1) }}">下一页</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

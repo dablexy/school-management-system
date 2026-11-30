@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}成绩分析 · 校园管理系统{% endblock %}
+{% block content %}
+<h1>考试成绩分析 <small>{{ term }}</small></h1>
+
+<form class="filters" method="get" action="{{ url_for('exam.index') }}">
+  <select name="term">
+    {% for t in terms %}
+      <option value="{{ t }}" {% if term == t %}selected{% endif %}>学期 {{ t }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="primary">切换学期</button>
+  <a class="btn-link" href="{{ url_for('exam.text_report', term=term) }}">文本报表</a>
+  <a class="btn-link" href="{{ url_for('exam.export', term=term) }}">下载 Excel</a>
+  {% if user.role == 1 %}
+    <span class="count">导入会按所选学期整批替换</span>
+  {% else %}
+    <span class="count">教师视角：只统计你任教课程</span>
+  {% endif %}
+</form>
+
+{% if user.role == 1 %}
+<form class="filters" method="post" action="{{ url_for('exam.upload') }}" enctype="multipart/form-data">
+  <input type="file" name="file" accept=".csv,.xlsx,.xls" required>
+  <input type="text" name="term" value="{{ term }}" placeholder="学期，如 2025-2026-1" size="16" required>
+  <button type="submit" class="primary">导入成绩文件</button>
+</form>
+{% endif %}
+
+<form class="filters" method="get" action="{{ url_for('exam.index') }}">
+  <input type="hidden" name="term" value="{{ term }}">
+  <input type="text" name="sno" placeholder="学号 / 姓名" value="{{ sno|default('') }}">
+  <select name="cls">
+    <option value="">全部班级</option>
+    {% for c in class_options|default([]) %}
+      <option value="{{ c }}" {% if cls|default('') == c %}selected{% endif %}>{{ c }}</option>
+    {% endfor %}
+  </select>
+  <select name="cno">
+    <option value="">全部课程</option>
+    {% for no, name in course_options|default([]) %}
+      <option value="{{ no }}" {% if cno|default('') == no %}selected{% endif %}>{{ no }} {{ name }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="primary">筛选明细</button>
+  <a class="btn-link" href="{{ url_for('exam.index', term=term) }}">清除</a>
+</form>
+
+{% if need_bind %}
+  <div class="card">
+    <p>你还没有绑定教师身份，成绩模块需要先知道你是谁、教哪些课。
+       <a href="{{ url_for('me.index') }}">去个人中心绑定</a></p>
+  </div>
+{% elif overview %}
+<div class="stats">
+  <div class="stat"><b>{{ overview.records }}</b><span>成绩记录</span></div>
+  <div class="stat"><b>{{ overview.students }}</b><span>学生人数</span></div>
+  <div class="stat"><b>{{ overview.courses }}</b><span>课程数</span></div>
+  <div class="stat"><b>{{ overview.avg }}</b><span>平均分</span></div>
+  <div class="stat"><b>{{ overview.pass_rate }}%</b><span>及格率</span></div>
+  <div class="stat"><b>{{ overview.max }}</b><span>最高分</span></div>
+  <div class="stat"><b>{{ overview.min }}</b><span>最低分</span></div>
+</div>
+
+<h2>课程平均分</h2>
+<div class="chart">
+  {% for c in course_avg %}
+  <div class="bar-row">
+    <span class="bar-label">{{ c.course_no }} {{ c.course_name }}</span>
+    <div class="bar-track">
+      <div class="bar-fill" style="width: {{ c.bar }}%"></div>
+    </div>
+    <span class="bar-value">{{ c.avg }} 分 · 及格 {{ c.pass_rate }}%</span>
+  </div>
+  {% endfor %}
+</div>
+
+<h2>课程分数箱线图</h2>
+<p class="sub">横轴 0~100 分：箱体是中间 50% 的分数范围（Q1~Q3），竖线是中位数，两端须线是最高/最低分。</p>
+<div class="chart">
+  {% for b in box|default([]) %}
+  <div class="box-row">
+    <span class="bar-label">{{ b.course_no }} {{ b.course_name }}</span>
+    <div class="box-track">
+      <div class="box-whisker" style="left: {{ b.w_left }}%; width: {{ b.w_width }}%"></div>
+      <div class="box-body" style="left: {{ b.b_left }}%; width: {{ b.b_width }}%"></div>
+      <div class="box-median" style="left: {{ b.m_left }}%"></div>
+    </div>
+    <span class="bar-value">{{ b.min }} ~ {{ b.max }} · 中位 {{ b.med }}</span>
+  </div>
+  {% else %}
+  <p class="empty">暂无可绘制的成绩</p>
+  {% endfor %}
+</div>
+
+<div class="cols">
+  <div>
+    <h2>分数分布</h2>
+    <div class="chart">
+      {% for d in dist %}
+      <div class="bar-row">
+        <span class="bar-label">{{ d.segment }}</span>
+        <div class="bar-track">
+          <div class="bar-fill soft" style="width: {{ d.bar }}%"></div>
+        </div>
+        <span class="bar-value">{{ d.count }} 条</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div>
+    <h2>班级对比</h2>
+    <table>
+      <thead><tr><th>班级</th><th>学生数</th><th>成绩条数</th><th>平均分</th></tr></thead>
+      <tbody>
+        {% for c in by_class %}
+        <tr><td>{{ c.class_name }}</td><td>{{ c.students }}</td><td>{{ c.cnt }}</td><td>{{ c.avg }}</td></tr>
+        {% else %}
+        <tr><td colspan="4" class="empty">暂无</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<h2>课程汇总（exam_summary）</h2>
+<table>
+  <thead><tr><th>课程号</th><th>课程名</th><th>人数</th><th>平均分</th><th>及格率</th><th>最高</th><th>最低</th></tr></thead>
+  <tbody>
+    {% for s in summary %}
+    <tr>
+      <td>{{ s.course_no }}</td>
+      <td>{{ s.course_name }}</td>
+      <td>{{ s.cnt }}</td>
+      <td>{{ s.avg_score }}</td>
+      <td>{{ s.pass_rate }}%</td>
+      <td>{{ s.max_score }}</td>
+      <td>{{ s.min_score }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>成绩明细（exam_score） <small>共 {{ rows|length }} 条</small></h2>
+<table data-count="{{ rows|length }}">
+  <thead><tr><th>学号</th><th>姓名</th><th>班级</th><th>课程号</th><th>课程名</th><th>学分</th><th>成绩</th><th>操作</th></tr></thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.student_no }}</td>
+      <td>{{ r.name }}</td>
+      <td>{{ r.class_name }}</td>
+      <td>{{ r.course_no }}</td>
+      <td>{{ r.course_name }}</td>
+      <td>{{ r.credit }}</td>
+      <td>{{ '缺考' if r.score is none or r.score != r.score else r.score }}</td>
+      <td><a href="{{ url_for('exam.scores', student_no=r.student_no) }}">录入/查看</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="card"><p>没有符合筛选条件的成绩数据（也可能这个学期还没导入）。</p></div>
+{% endif %}
+{% endblock %}

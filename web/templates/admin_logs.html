@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}操作日志{% endblock %}
+{% block content %}
+<h1>操作日志 <small>最近 {{ rows|length }} 条</small></h1>
+<p class="sub">记录登录后发生的关键写操作：新增学生、借还书、续借预约、导入成绩、改账号等。</p>
+
+<form class="filters" method="get" action="{{ url_for('admin.logs') }}">
+  <input type="text" name="username" placeholder="操作人用户名" value="{{ username }}">
+  <input type="text" name="action" placeholder="动作 / 详情关键字" value="{{ action }}">
+  <input type="date" name="start" value="{{ start }}" title="起始日期">
+  <input type="date" name="end" value="{{ end }}" title="结束日期">
+  <button type="submit" class="primary">筛选</button>
+  <a class="btn-link" href="{{ url_for('admin.logs') }}">清除</a>
+  <a class="btn-link" href="{{ url_for('admin.logs_export', username=username, action=action, start=start, end=end) }}">导出 CSV</a>
+</form>
+<p class="sub">日期区间按日志产生的自然日计算，留空表示不限；导出最多 5000 条。</p>
+
+<table>
+  <thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>详情</th></tr></thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.created_at }}</td>
+      <td>{{ r.username }}</td>
+      <td>{{ r.action }}</td>
+      <td>{{ r.detail or '—' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="empty">还没有日志记录</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

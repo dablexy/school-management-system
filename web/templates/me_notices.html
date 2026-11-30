@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}消息通知{% endblock %}
+{% block content %}
+<h1>消息通知 <small>未读 {{ unread }} 条</small></h1>
+<p class="sub">系统会在你预约的书归还到馆后发一条提醒；进入“我的预约”可以查看排队位置。</p>
+
+<div class="filters">
+  <a class="btn-link" href="{{ url_for('me.notice_list') }}">全部</a>
+  <a class="btn-link" href="{{ url_for('me.notice_list', unread=1) }}">只看未读</a>
+  <form class="inline" method="post" action="{{ url_for('me.notice_read') }}">
+    <button type="submit">全部标为已读</button>
+  </form>
+</div>
+
+<table>
+  <thead><tr><th>时间</th><th>标题</th><th>内容</th><th>状态</th><th>操作</th></tr></thead>
+  <tbody>
+    {% for n in rows %}
+    <tr>
+      <td>{{ n.created_at }}</td>
+      <td>{{ n.title }}</td>
+      <td>{{ n.detail }}</td>
+      <td>{% if n.is_read %}已读{% else %}<span class="warn">未读</span>{% endif %}</td>
+      <td>
+        {% if n.url %}<a href="{{ n.url }}">查看</a>{% endif %}
+        {% if not n.is_read %}
+          <form class="inline" method="post" action="{{ url_for('me.notice_read') }}">
+            <input type="hidden" name="id" value="{{ n.id }}">
+            <button type="submit">标为已读</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5" class="empty">还没有通知</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}{{ m.title }} · 消息{% endblock %}
+{% block content %}
+<h1>{{ m.title }}</h1>
+<p class="sub">发件人 {{ m.from_name }} → 收件人 {{ m.to_name or '—' }} · {{ m.created_at }}</p>
+
+<div class="card">
+  <p style="white-space: pre-wrap; line-height: 1.8">{{ m.body }}</p>
+</div>
+
+<div class="filters">
+  <a class="btn-link" href="{{ url_for('msg.inbox') }}">返回收件箱</a>
+  <a class="btn-link" href="{{ url_for('msg.new', to_id=m.from_id) if m.from_id else url_for('msg.new') }}">回复</a>
+</div>
+{% endblock %}

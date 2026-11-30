@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}学生信息 · 校园管理系统{% endblock %}
+{% block content %}
+<h1>学生信息</h1>
+
+<form class="filters" method="get" action="{{ url_for('school.students') }}">
+  <input type="text" name="keyword" placeholder="学号 / 姓名" value="{{ keyword }}">
+  <select name="class_id">
+    <option value="">全部班级</option>
+    {% for c in classes %}
+      <option value="{{ c.id }}" {% if class_id == c.id %}selected{% endif %}>{{ c.label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="primary">查询</button>
+  {% if user.role == 1 %}
+    <a class="btn-link" href="{{ url_for('school.student_new') }}">＋ 新增学生</a>
+    {% if class_id %}
+      <a class="btn-link" href="{{ url_for('exam.transcripts_class', class_id=class_id) }}">导出该班成绩单 ZIP</a>
+    {% else %}
+      <span class="count">选一个班级后可批量导出成绩单</span>
+    {% endif %}
+  {% endif %}
+  <span class="count">共 {{ data.total }} 人</span>
+</form>
+
+<table>
+  <thead>
+    <tr><th>学号</th><th>姓名</th><th>性别</th><th>班级</th><th>年级专业</th><th>状态</th><th>操作</th></tr>
+  </thead>
+  <tbody>
+    {% for r in data.rows %}
+    <tr>
+      <td>{{ r.student_no }}</td>
+      <td>{{ r.name }}</td>
+      <td>{{ r.gender }}</td>
+      <td>{{ r.class_name }}</td>
+      <td>{{ r.class_full }}</td>
+      <td>
+        {% if r.status == 1 %}在读{% elif r.status == 2 %}毕业{% else %}退学{% endif %}
+      </td>
+      <td><a href="{{ url_for('school.student_detail', student_no=r.student_no) }}">详情</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="empty">没有符合条件的记录</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if data.total_pages > 1 %}
+<div class="pager">
+  {% if data.page > 1 %}
+    <a href="{{ url_for('school.students', keyword=keyword, class_id=class_id, page=data.page-1) }}">上一页</a>
+  {% endif %}
+  <span>第 {{ data.page }} / {{ data.total_pages }} 页</span>
+  {% if data.page < data.total_pages %}
+    <a href="{{ url_for('school.students', keyword=keyword, class_id=class_id, page=data.page+1) }}">下一页</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% block title %}首页 · 校园管理系统{% endblock %}
+{% block content %}
+<h1>你好，{{ user.real_name }}</h1>
+<p class="sub">当前身份：<b>{{ ROLE_LABELS[user.role] }}</b>，下面是你可用的功能。</p>
+
+{% if stats %}
+<div class="stats">
+  {% for s in stats %}
+  <div class="stat">
+    <b>{{ s.value }}{% if s.unit %}<small class="unit">{{ s.unit }}</small>{% endif %}</b>
+    <span>{{ s.label }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if charts %}
+<div class="cols">
+  {% for ch in charts %}
+  <div class="card">
+    <h2>{{ ch.title }} <small>{{ ch.note }}</small></h2>
+    <div class="chart">
+      {% for r in ch.rows %}
+      <div class="bar-row">
+        <span class="bar-label">{{ r.label }}</span>
+        <div class="bar-track">
+          <div class="bar-fill{% if loop.index > 3 %} soft{% endif %}" style="width: {{ r.pct }}%"></div>
+        </div>
+        <span class="bar-value">{{ r.value }}{{ ch.unit }}</span>
+      </div>
+      {% else %}
+      <p class="empty">暂无数据</p>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="grid">
+  {% if user.role == 1 %}
+    <a class="tile" href="{{ url_for('school.students') }}">
+      <h3>学生信息管理</h3>
+      <p>按姓名、班级检索学生，查看详情与成绩。</p>
+    </a>
+    <a class="tile" href="{{ url_for('library.books') }}">
+      <h3>图书借阅管理</h3>
+      <p>图书列表、借书还书、逾期清单与催还。</p>
+    </a>
+    <a class="tile" href="{{ url_for('library.stats') }}">
+      <h3>馆藏统计</h3>
+      <p>分类结构、借阅热度、读者结构。</p>
+    </a>
+    <a class="tile" href="{{ url_for('exam.index') }}">
+      <h3>考试成绩分析</h3>
+      <p>上传成绩、课程汇总、班级对比与分布。</p>
+    </a>
+    <a class="tile" href="{{ url_for('exam.trend') }}">
+      <h3>学期趋势</h3>
+      <p>跨学期均分与及格率对比。</p>
+    </a>
+    <a class="tile" href="{{ url_for('school.enroll') }}">
+      <h3>选课管理</h3>
+      <p>给学生分配课程与学期，学生端才有“我的课程”。</p>
+    </a>
+    <a class="tile" href="{{ url_for('school.courses') }}">
+      <h3>课程教师</h3>
+      <p>指定每门课由哪位老师任教。</p>
+    </a>
+  {% elif user.role == 2 %}
+    <a class="tile" href="{{ url_for('school.students') }}">
+      <h3>学生信息查询</h3>
+      <p>检索学生、查看成绩明细、进入成绩录入。</p>
+    </a>
+    <a class="tile" href="{{ url_for('exam.index') }}">
+      <h3>考试成绩分析</h3>
+      <p>教师视角：只统计你任教课程，可录入与查看明细。</p>
+    </a>
+    <a class="tile" href="{{ url_for('exam.trend') }}">
+      <h3>学期趋势</h3>
+      <p>你任教课程跨学期的均分与及格率变化。</p>
+    </a>
+    <a class="tile" href="{{ url_for('library.books') }}">
+      <h3>图书借阅</h3>
+      <p>浏览图书，用自己的读者号自助借书。</p>
+    </a>
+    <a class="tile" href="{{ url_for('me.loans') }}">
+      <h3>我的借阅</h3>
+      <p>查看自己借了哪些书、办理还书与续借。</p>
+    </a>
+    <a class="tile" href="{{ url_for('me.reserves') }}">
+      <h3>我的预约</h3>
+      <p>有库存提醒与预约取消。</p>
+    </a>
+  {% elif user.role == 3 %}
+    <a class="tile" href="{{ url_for('school.student_detail', student_no=user.student_no) }}">
+      <h3>我的信息</h3>
+      <p>查看个人档案与已修课程成绩。</p>
+    </a>
+    <a class="tile" href="{{ url_for('exam.mine') }}">
+      <h3>我的成绩</h3>
+      <p>按课程查看成绩明细与平均分。</p>
+    </a>
+    <a class="tile" href="{{ url_for('school.my_courses') }}">
+      <h3>我的课程</h3>
+      <p>管理员分配的课程、任课教师与成绩状态。</p>
+    </a>
+    <a class="tile" href="{{ url_for('library.books') }}">
+      <h3>图书借阅</h3>
+      <p>浏览图书并自助借书。</p>
+    </a>
+    <a class="tile" href="{{ url_for('me.loans') }}">
+      <h3>我的借阅</h3>
+      <p>查看借阅记录、还书、续借、看逾期。</p>
+    </a>
+    <a class="tile" href="{{ url_for('me.reserves') }}">
+      <h3>我的预约</h3>
+      <p>没库存的书可以先约上。</p>
+    </a>
+  {% elif user.role == 4 %}
+    <a class="tile" href="{{ url_for('library.books') }}">
+      <h3>图书列表</h3>
+      <p>检索图书、办理借书、新增图书。</p>
+    </a>
+    <a class="tile" href="{{ url_for('library.loans') }}">
+      <h3>借阅记录</h3>
+      <p>在借、已还记录与还书办理。</p>
+    </a>
+    <a class="tile" href="{{ url_for('library.overdue') }}">
+      <h3>逾期清单</h3>
+      <p>超期未还的借阅明细与预估罚金。</p>
+    </a>
+    <a class="tile" href="{{ url_for('library.reserves') }}">
+      <h3>预约管理</h3>
+      <p>谁在等哪本书，按预约时间排队。</p>
+    </a>
+    <a class="tile" href="{{ url_for('library.stats') }}">
+      <h3>馆藏统计</h3>
+      <p>分类结构、借阅热度、读者结构。</p>
+    </a>
+    <a class="tile" href="{{ url_for('library.overdue_notices') }}">
+      <h3>催还清单</h3>
+      <p>按读者汇总逾期书目与罚金，一键复制通知。</p>
+    </a>
+    <a class="tile" href="{{ url_for('library.readers') }}">
+      <h3>读者管理</h3>
+      <p>查看读者、登记新读者。</p>
+    </a>
+  {% endif %}
+
+  {% if user.role == 1 %}
+    <a class="tile" href="{{ url_for('admin.users') }}">
+      <h3>用户管理</h3>
+      <p>新建账号、改角色、启停、重置密码、删除。</p>
+    </a>
+    <a class="tile" href="{{ url_for('admin.logs') }}">
+      <h3>操作日志</h3>
+      <p>查看谁在什么时候做了什么写操作。</p>
+    </a>
+    <a class="tile" href="{{ url_for('access.index') }}">
+      <h3>访问信息</h3>
+      <p>局域网地址与扫码二维码，发地址给别人。</p>
+    </a>
+  {% endif %}
+  <a class="tile" href="{{ url_for('msg.inbox') }}">
+    <h3>消息中心</h3>
+    <p>收件箱、发件箱，可给其他账号发消息{% if user.role in (1, 2) %}、群发学生{% endif %}。</p>
+  </a>
+  <a class="tile" href="{{ url_for('me.index') }}">
+    <h3>个人中心</h3>
+    <p>改密码{% if user.role in (2, 3) %}、绑定读者号{% endif %}。</p>
+  </a>
+</div>
+{% endblock %}

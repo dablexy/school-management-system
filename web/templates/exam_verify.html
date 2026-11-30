@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}成绩单核验{% endblock %}
+{% block content %}
+<h1>成绩单核验</h1>
+<p class="sub">输入成绩单上的学号和校验码，系统按当前数据库里的成绩重新计算并比对。校验码只由“学号+姓名+每条成绩”生成，任何一条成绩被改都会对不上。</p>
+
+<form class="filters" method="get" action="{{ url_for('exam.transcript_verify') }}">
+  <input type="text" name="sno" placeholder="学号" value="{{ sno }}" size="18" required>
+  <input type="text" name="code" placeholder="校验码，如 1A2B3C4D5E" value="{{ code }}" size="20" required>
+  <button type="submit" class="primary">核验</button>
+</form>
+
+{% if result %}
+  {% if result.error %}
+    <div class="card"><p class="warn">核验失败：{{ result.error }}</p></div>
+  {% elif result.ok %}
+    <div class="card">
+      <h2><span class="ok">校验通过</span></h2>
+      <p>学号 {{ result.sno }}（{{ result.name }}）的成绩单与系统记录一致，校验码 {{ result.expect }}。</p>
+    </div>
+  {% else %}
+    <div class="card">
+      <h2><span class="warn">校验不通过</span></h2>
+      <p>你输入的校验码是 {{ result.code }}，但按当前成绩计算应为 <b>{{ result.expect }}</b>。
+         说明这张单据和系统里的成绩不一致（可能被改过，或成绩已更新后重新打印）。</p>
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

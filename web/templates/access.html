@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}访问信息 · 校园管理系统{% endblock %}
+{% block content %}
+<h1>访问信息 <small>把地址发给同学，手机/电脑直接打开</small></h1>
+<p class="sub">网站跑在这台电脑上，数据库也在这台电脑上；别人只通过网站间接读写，不需要也不应该直连 MySQL。</p>
+
+<div class="card">
+  <h2>本机访问</h2>
+  <p><code id="localUrl">{{ local }}</code>
+     <button type="button" class="copy-btn" data-target="localUrl">复制</button></p>
+  <p class="sub">只在这台电脑上有效，用来自己检查服务是否正常。</p>
+</div>
+
+<div class="card">
+  <h2>局域网访问 <small>手机与本电脑连同一个 Wi‑Fi 时使用</small></h2>
+  {% for u in lan %}
+  <p><code id="lanUrl{{ loop.index }}">{{ u }}</code>
+     <button type="button" class="copy-btn" data-target="lanUrl{{ loop.index }}">复制</button></p>
+  {% else %}
+  <p class="empty">没有探测到局域网 IP，先在命令行运行 ipconfig 看 IPv4 地址。</p>
+  {% endfor %}
+
+  <h3>手机扫码直接进站</h3>
+  <p class="sub">下面是第一个局域网地址的二维码（{{ qr_url }}），微信/相机扫码即可，省得手输 IP。</p>
+  <p><img src="{{ qr_src }}" alt="访问二维码" width="180" height="180"></p>
+</div>
+
+<div class="card">
+  <h2>手机打不开？按顺序排查</h2>
+  <ol>
+    <li>确认手机和电脑连的是同一个 Wi‑Fi（不是流量，也不是不同频段的热点）。</li>
+    <li>Windows 防火墙放行 5000 端口：用<b>管理员</b>身份打开 PowerShell，执行一次
+      <code>netsh advfirewall firewall add rule name="CampusWeb5000" dir=in action=allow protocol=TCP localport=5000</code>
+    </li>
+    <li>校园网/公司网常开“客户端隔离”，设备之间互相访问不了。这时用电脑开“移动热点”，
+      手机连热点后改访问 <code>http://192.168.137.1:5000</code>。</li>
+    <li>以上都不行，说明网络层面就不允许互访，走下面的跨网络方案。</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h2>不在同一个网络也能用？三种做法</h2>
+  <table>
+    <thead><tr><th>方式</th><th>要不要花钱</th><th>优点</th><th>代价 / 风险</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>内网穿透（Cloudflare Tunnel / cpolar / ngrok）</td>
+        <td>免费额度基本够演示</td>
+        <td>不用买服务器，本机跑着就能给校外的人一个 https 网址</td>
+        <td>网址是随机域名、电脑必须开机；网站等于暴露到公网，弱密码必须先改</td>
+      </tr>
+      <tr>
+        <td>部署到云服务器（阿里云/腾讯云轻量）</td>
+        <td>要买服务器</td>
+        <td>网址稳定、关机也不影响，最像真实项目</td>
+        <td>要把 MySQL 和代码搬上去，配置工作量最大</td>
+      </tr>
+      <tr>
+        <td>只在小范围演示（同一 Wi‑Fi / 电脑热点）</td>
+        <td>免费</td>
+        <td>最简单、最安全，适合课堂检查</td>
+        <td>离开这个网络就用不了</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="sub">无论哪种方式，MySQL 都只留在你电脑（或你买的服务器）上，外部永远只访问 Flask 的 5000 端口，不要额外放行 3306。</p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return Promise.resolve();
+  }
+
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var el = document.getElementById(btn.dataset.target);
+      if (!el) return;
+      copyText(el.textContent.trim()).then(function () {
+        var old = btn.textContent;
+        btn.textContent = '已复制';
+        setTimeout(function () { btn.textContent = old; }, 1500);
+      });
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}{{ detail.info.name }} · 学生详情{% endblock %}
+{% block content %}
+<h1>{{ detail.info.name }} <small>{{ detail.info.student_no }}</small></h1>
+
+<div class="panel">
+  <div><span class="k">性别</span>{{ detail.info.gender }}</div>
+  <div><span class="k">班级</span>{{ detail.info.grade }} {{ detail.info.class_name }}</div>
+  <div><span class="k">专业</span>{{ detail.info.major }}</div>
+  <div><span class="k">入学</span>{{ detail.info.enroll_date }}</div>
+  <div><span class="k">状态</span>
+    {% if detail.info.status == 1 %}在读{% elif detail.info.status == 2 %}毕业{% else %}退学{% endif %}
+  </div>
+</div>
+
+<h2>成绩汇总</h2>
+{% if limited %}
+  <div class="tip">当前只显示你任教课程的成绩（教师视角）。</div>
+{% endif %}
+<div class="stats">
+  <div class="stat"><b>{{ detail.summary.valid_count }}</b><span>有效成绩</span></div>
+  <div class="stat"><b>{{ detail.summary.avg }}</b><span>平均分</span></div>
+  <div class="stat"><b>{{ detail.summary.pass_count }}</b><span>及格门数</span></div>
+  <div class="stat"><b>{{ detail.summary.total }}</b><span>总分</span></div>
+</div>
+
+{% if user.role in (1, 2) %}
+<div class="tip">
+  <a href="{{ url_for('exam.scores', student_no=detail.info.student_no) }}">去录入/查看这个学生的成绩</a>
+  <a class="btn-link" href="{{ url_for('exam.transcript', student_no=detail.info.student_no) }}">下载成绩单 PDF</a>
+</div>
+{% endif %}
+
+{% if user.role == 1 %}
+<div class="card narrow">
+  <h2>管理操作</h2>
+  <form class="inline" method="post"
+        action="{{ url_for('school.student_status', student_no=detail.info.student_no) }}">
+    <select name="status">
+      <option value="1" {% if detail.info.status == 1 %}selected{% endif %}>在读</option>
+      <option value="2" {% if detail.info.status == 2 %}selected{% endif %}>毕业</option>
+      <option value="3" {% if detail.info.status == 3 %}selected{% endif %}>退学</option>
+    </select>
+    <button type="submit">修改学籍状态</button>
+  </form>
+  <form class="inline" method="post"
+        action="{{ url_for('school.student_delete', student_no=detail.info.student_no) }}"
+        onsubmit="return confirm('确定删除该学生吗？有成绩时会被外键拦下。');">
+    <button type="submit" class="danger">删除这个学生</button>
+  </form>
+</div>
+{% endif %}
+
+<table>
+  <thead><tr><th>学期</th><th>课程号</th><th>课程名</th><th>学分</th><th>考试类型</th><th>成绩</th><th>教师</th></tr></thead>
+  <tbody>
+    {% for s in detail.scores %}
+    <tr>
+      <td>{{ s.term }}</td>
+      <td>{{ s.course_no }}</td>
+      <td>{{ s.course_name }}</td>
+      <td>{{ s.credit }}</td>
+      <td>{% if s.exam_type == 1 %}期末{% elif s.exam_type == 2 %}补考{% else %}重修{% endif %}</td>
+      <td>{{ s.score if s.score is not none else '缺考' }}</td>
+      <td>{{ s.teacher_name or '—' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="empty">还没有成绩记录</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

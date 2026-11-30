@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}馆藏统计 · 图书借阅{% endblock %}
+{% block content %}
+<h1>馆藏与借阅统计</h1>
+<p class="sub">三个维度：馆藏分类结构、图书借阅热度、读者结构与当前流通量。</p>
+
+<div class="filters">
+  <a class="btn-link" href="{{ url_for('library.stats_export') }}">导出 Excel</a>
+  <span class="count">五个 sheet：总览 / 分类统计 / 借阅热度 Top10 / 读者结构 / 月度趋势</span>
+</div>
+
+<div class="stats">
+  <div class="stat"><b>{{ s.book_total }}</b><span>馆藏总册数</span></div>
+  <div class="stat"><b>{{ s.kind_total }}</b><span>图书品种</span></div>
+  <div class="stat"><b>{{ s.active }}</b><span>当前在借册数</span></div>
+  <div class="stat"><b>{{ s.fine_total }}</b><span>已结算罚金（元）</span></div>
+</div>
+
+<h2>分类结构</h2>
+<div class="chart">
+  {% for c in s.cats %}
+  <div class="bar-row">
+    <span class="bar-label">{{ c.name }}</span>
+    <div class="bar-track">
+      <div class="bar-fill" style="width: {{ c.bar }}%"></div>
+    </div>
+    <span class="bar-value">{{ c.kinds }} 种 · {{ c.total }} 册 · 占 {{ c.share }}% · 借出 {{ c.times }} 次</span>
+  </div>
+  {% else %}
+  <p class="empty">还没有图书数据</p>
+  {% endfor %}
+</div>
+
+<table>
+  <thead>
+    <tr><th>分类</th><th>品种数</th><th>馆藏册数</th><th>可借册数</th><th>在借册数</th><th>累计借出次数</th><th>册数占比</th></tr>
+  </thead>
+  <tbody>
+    {% for c in s.cats %}
+    <tr>
+      <td>{{ c.name }}</td>
+      <td>{{ c.kinds }}</td>
+      <td>{{ c.total }}</td>
+      <td>{{ c.avail }}</td>
+      <td>{{ c.out_cnt }}</td>
+      <td>{{ c.times }}</td>
+      <td>{{ c.share }}%</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="empty">还没有图书数据</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>月度借阅趋势（最近 12 个月）</h2>
+<div class="chart">
+  {% for m in s.monthly %}
+  <div class="bar-row">
+    <span class="bar-label">{{ m.ym }}</span>
+    <div class="bar-track">
+      <div class="bar-fill" style="width: {{ m.bar }}%"></div>
+    </div>
+    <span class="bar-value">{{ m.n }} 次借出</span>
+  </div>
+  {% else %}
+  <p class="empty">还没有借阅记录</p>
+  {% endfor %}
+</div>
+
+<div class="cols">
+  <div>
+    <h2>借阅热度 Top 10</h2>
+    <div class="chart">
+      {% for t in s.tops %}
+      <div class="bar-row">
+        <span class="bar-label">{{ loop.index }}. {{ t.title }}</span>
+        <div class="bar-track">
+          <div class="bar-fill soft" style="width: {{ t.bar }}%"></div>
+        </div>
+        <span class="bar-value">{{ t.times }} 次 / {{ t.readers }} 人</span>
+      </div>
+      {% else %}
+      <p class="empty">还没有借阅记录</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div>
+    <h2>读者结构</h2>
+    <table>
+      <thead><tr><th>读者类型</th><th>人数</th><th>当前在借册数</th><th>人均在借</th></tr></thead>
+      <tbody>
+        {% for r in s.readers %}
+        <tr>
+          <td>{{ r.label }}</td>
+          <td>{{ r.readers }}</td>
+          <td>{{ r.active }}</td>
+          <td>{{ (r.active / r.readers)|round(2) if r.readers else 0 }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="empty">还没有读者</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

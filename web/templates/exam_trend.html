@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}学期趋势 · 成绩分析{% endblock %}
+{% block content %}
+<h1>跨学期成绩趋势</h1>
+<p class="sub">横向按学期、纵向按分数（0~100）：“实线”是平均分，“虚线”是及格率；教师视角只统计自己任教课程。</p>
+
+{% if need_bind %}
+  <div class="card">
+    <p>你还没有绑定教师身份，成绩模块需要先知道你是谁、教哪些课。
+       <a href="{{ url_for('me.index') }}">去个人中心绑定</a></p>
+  </div>
+{% elif not terms %}
+  <div class="card"><p>还没有成绩数据，导入后这里会自动画出趋势。</p></div>
+{% else %}
+
+{% if terms|length == 1 %}
+<div class="card">
+  <p>库里现在只有 <b>{{ terms[0] }}</b> 这一个学期，图表上只有一个点。
+     再导入另一个学期（例如 2025-2026-2）的成绩后，折线才会连起来。</p>
+</div>
+{% endif %}
+
+<div class="stats">
+  <div class="stat"><b>{{ terms|length }}</b><span>学期数</span></div>
+  <div class="stat"><b>{{ term_rows[-1].avg }}</b><span>最近学期均分</span></div>
+  <div class="stat"><b>{{ term_rows[-1].pass_rate }}%</b><span>最近学期及格率</span></div>
+  <div class="stat"><b>{{ term_rows[-1].students }}</b><span>最近学期学生数</span></div>
+</div>
+
+<svg class="line-chart" viewBox="0 0 {{ chart.w }} {{ chart.h }}"
+     preserveAspectRatio="xMidYMid meet" role="img" aria-label="跨学期均分与及格率折线图">
+  <!-- 横向刻度线：100/80/60/40/20/0 分 -->
+  {% for v in [100, 80, 60, 40, 20, 0] %}
+    {% set y = chart.t + (100 - v) / 100 * (chart.h - chart.t - chart.b) %}
+    <line x1="{{ chart.l }}" y1="{{ y }}" x2="{{ chart.w - chart.r }}" y2="{{ y }}"
+          class="grid{% if v == 60 %} pass-line{% endif %}"/>
+    <text x="{{ chart.l - 8 }}" y="{{ y + 4 }}" class="axis" text-anchor="end">{{ v }}</text>
+  {% endfor %}
+  <text x="{{ chart.l - 8 }}" y="{{ chart.t - 10 }}" class="axis" text-anchor="end">分数</text>
+
+  <!-- 均分折线 -->
+  <polyline class="series avg"
+            points="{% for p in points %}{{ p.x }},{{ p.y_avg }}{% if not loop.last %} {% endif %}{% endfor %}"/>
+  <!-- 及格率折线（虚线） -->
+  <polyline class="series pass"
+            points="{% for p in points %}{{ p.x }},{{ p.y_pass }}{% if not loop.last %} {% endif %}{% endfor %}"/>
+
+  {% for p in points %}
+    <circle cx="{{ p.x }}" cy="{{ p.y_avg }}" r="4.5" class="dot avg"/>
+    <circle cx="{{ p.x }}" cy="{{ p.y_pass }}" r="4.5" class="dot pass"/>
+    <text x="{{ p.x }}" y="{{ p.y_avg - 10 }}" class="value" text-anchor="middle">{{ p.avg }}</text>
+    <text x="{{ p.x }}" y="{{ p.y_pass + 18 }}" class="value pass" text-anchor="middle">{{ p.pass_rate }}%</text>
+    <text x="{{ p.x }}" y="{{ chart.h - 12 }}" class="axis" text-anchor="middle">{{ p.term }}</text>
+  {% endfor %}
+</svg>
+
+<p class="legend">
+  <span class="swatch avg"></span>平均分
+  <span class="swatch pass"></span>及格率（%）
+  <span class="swatch grid60"></span>及格线 60
+</p>
+
+<h2>逐学期对比</h2>
+<table>
+  <thead>
+    <tr><th>学期</th><th>学生数</th><th>课程数</th><th>成绩条数</th><th>平均分</th><th>较上学期</th><th>及格率</th></tr>
+  </thead>
+  <tbody>
+    {% for t in term_rows %}
+    <tr>
+      <td>{{ t.term }}</td>
+      <td>{{ t.students }}</td>
+      <td>{{ t.courses }}</td>
+      <td>{{ t.cnt }}</td>
+      <td>{{ t.avg }}</td>
+      <td>
+        {% if t.delta is none %}—
+        {% elif t.delta > 0 %}<span class="up">+{{ t.delta }}</span>
+        {% elif t.delta < 0 %}<span class="warn">{{ t.delta }}</span>
+        {% else %}0{% endif %}
+      </td>
+      <td>{{ t.pass_rate }}%</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>各课程每学期均分</h2>
+<table>
+  <thead>
+    <tr><th>课程</th>{% for t in terms %}<th>{{ t }}</th>{% endfor %}</tr>
+  </thead>
+  <tbody>
+    {% for c in course_rows %}
+    <tr>
+      <td>{{ c.course_no }} {{ c.course_name }}</td>
+      {% for t in terms %}
+      <td>{{ c.vals[t] if c.vals[t] is not none else '—' }}</td>
+      {% endfor %}
+    </tr>
+    {% else %}
+    <tr><td colspan="{{ terms|length + 1 }}" class="empty">暂无课程数据</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

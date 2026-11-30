@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}写消息{% endblock %}
+{% block content %}
+<h1>写消息</h1>
+<p class="sub">可以发给某个账号，管理员和教师还能给整个群体群发。</p>
+
+<div class="card narrow">
+  <form method="post" class="form">
+    <label>收件人
+      <select name="to_id">
+        <option value="">请选择个人</option>
+        {% for p in people %}
+        <option value="{{ p.id }}"
+          {% if form.to_id == p.id|string or request.args.get('to_id') == p.id|string %}selected{% endif %}>
+          {{ p.real_name }}（{{ p.username }} · {{ ROLE_LABELS[p.role] }}）
+        </option>
+        {% endfor %}
+      </select>
+    </label>
+    {% if user.role in (1, 2) %}
+    <label>或群发
+      <select name="to_role">
+        <option value="">不群发</option>
+        <option value="3" {% if form.to_role == '3' %}selected{% endif %}>全体学生</option>
+        {% if user.role == 1 %}
+        <option value="2" {% if form.to_role == '2' %}selected{% endif %}>全体教师</option>
+        {% endif %}
+      </select>
+    </label>
+    <p class="hint">选了群发就忽略上面的个人收件人；群发会给每个账号各存一条消息，收件箱里能单独回复。</p>
+    {% endif %}
+    <label>标题<input type="text" name="title" maxlength="80" value="{{ form.title or '' }}" required></label>
+    <label>正文
+      <textarea name="body" rows="8" maxlength="2000" required>{{ form.body or '' }}</textarea>
+    </label>
+    <button type="submit" class="primary">发送</button>
+    <a class="btn-link" href="{{ url_for('msg.inbox') }}">返回收件箱</a>
+  </form>
+</div>
+{% endblock %}

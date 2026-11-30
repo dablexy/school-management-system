@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}选课管理 · 学生信息{% endblock %}
+{% block content %}
+<h1>选课管理 <small>{{ rows|length }} 条选课记录</small></h1>
+<p class="sub">学生有哪些课在这里定：给学号加“课程 + 学期”，学生端“我的课程”就能看见；成绩仍由成绩模块录入。</p>
+
+<form class="filters" method="get" action="{{ url_for('school.enroll') }}">
+  <select name="class_id">
+    <option value="">全部班级</option>
+    {% for c in classes %}
+    <option value="{{ c.id }}" {% if class_id == c.id %}selected{% endif %}>{{ c.label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="primary">按班级查看</button>
+  <a class="btn-link" href="{{ url_for('school.enroll') }}">清除</a>
+</form>
+
+<div class="card">
+  <h2>给学号加一门课</h2>
+  <form method="post" class="form">
+    <input type="hidden" name="class_id" value="{{ class_id or '' }}">
+    <label>学号（13 位）
+      <input type="text" name="student_no" maxlength="13" placeholder="2507112020202" required>
+    </label>
+    <label>课程
+      <select name="course_id" required>
+        <option value="">请选择课程</option>
+        {% for co in courses %}
+        <option value="{{ co.id }}">{{ co.course_no }} {{ co.name }}（{{ co.teacher_name or '未配教师' }}）</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>学期（如 2025-2026-1）
+      <input type="text" name="term" list="terms" placeholder="2025-2026-1" required>
+      <datalist id="terms">
+        {% for t in terms %}<option value="{{ t }}">{% endfor %}
+      </datalist>
+    </label>
+    <button type="submit" class="primary">添加选课</button>
+  </form>
+</div>
+
+<table data-count="{{ rows|length }}">
+  <thead>
+    <tr><th>学号</th><th>姓名</th><th>学期</th><th>课程</th><th>学分</th><th>任课教师</th><th>操作</th></tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.student_no }}</td>
+      <td>{{ r.student_name }}</td>
+      <td>{{ r.term }}</td>
+      <td>{{ r.course_no }} {{ r.course_name }}</td>
+      <td>{{ r.credit }}</td>
+      <td>{{ r.teacher_name or '未配教师' }}</td>
+      <td>
+        <form method="post" action="{{ url_for('school.enroll_delete', enrollment_id=r.id) }}">
+          <input type="hidden" name="class_id" value="{{ class_id or '' }}">
+          <button type="submit" class="danger">删除</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7" class="empty">还没有选课记录，用上面的表单添加</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

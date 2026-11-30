@@ -1,0 +1,24 @@
+# 本机虚拟环境（不入库）
+Lib/
+Scripts/
+Include/
+pyvenv.cfg
+
+# IDE
+.idea/
+*.iml
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+
+# 日志与临时文件
+*.log
+peek.txt
+
+# 运行产生的导出文件与构建中间产物
+data/exports/
+文档/_build/
+
+# 备份的原 virtualenv .gitignore
+.gitignore.virtualenv.bak

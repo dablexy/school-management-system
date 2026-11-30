@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}登记读者{% endblock %}
+{% block content %}
+<h1>登记读者</h1>
+<div class="card narrow">
+  <form method="post" action="{{ url_for('library.reader_new') }}" class="form">
+    <label>读者号（9 位，S/T + 8 位数字）
+      <input type="text" name="reader_no" maxlength="9" value="{{ form.reader_no or '' }}"
+             placeholder="S20230009" required></label>
+    <label>姓名<input type="text" name="name" maxlength="20" value="{{ form.name or '' }}" required></label>
+    <label>类型
+      <select name="reader_type">
+        <option value="1" {% if form.reader_type == '1' %}selected{% endif %}>学生（可借 5 本）</option>
+        <option value="2" {% if form.reader_type == '2' %}selected{% endif %}>教师（可借 10 本）</option>
+      </select>
+    </label>
+    <label>手机号<input type="text" name="phone" maxlength="11" value="{{ form.phone or '' }}"></label>
+    <button type="submit" class="primary">登记</button>
+    <a class="btn-link" href="{{ url_for('library.readers') }}">返回列表</a>
+  </form>
+</div>
+{% endblock %}

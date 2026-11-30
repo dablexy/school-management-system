@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}消息中心{% endblock %}
+{% block content %}
+<h1>消息中心 <small>{% if box == 'inbox' %}收件箱{% else %}发件箱{% endif %}</small></h1>
+<p class="sub">这里是人发的私信；借书到期、预约到书这类提醒在“系统通知”里。</p>
+
+<div class="filters">
+  <a class="btn-link{% if box == 'inbox' %} active{% endif %}" href="{{ url_for('msg.inbox') }}">收件箱{% if unread %} ({{ unread }}){% endif %}</a>
+  <a class="btn-link{% if box == 'sent' %} active{% endif %}" href="{{ url_for('msg.sent') }}">发件箱</a>
+  <a class="btn-link" href="{{ url_for('me.notice_list') }}">系统通知{% if notice_unread %} <span class="badge">{{ notice_unread }}</span>{% endif %}</a>
+  <a class="btn-link" href="{{ url_for('msg.new') }}">写消息</a>
+  {% if box == 'inbox' and unread %}
+  <form method="post" action="{{ url_for('msg.read_all') }}" class="inline">
+    <button type="submit">全部标为已读</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if box == 'inbox' and notice_unread %}
+<p class="sub">另有 {{ notice_unread }} 条<b>系统通知</b>未读（学籍录入、选课、到期提醒等），
+  <a href="{{ url_for('me.notice_list') }}">点这里查看</a>。</p>
+{% endif %}
+
+<table data-count="{{ rows|length }}">
+  <thead>
+    <tr>
+      <th>时间</th>
+      {% if box == 'inbox' %}<th>发件人</th>{% else %}<th>收件人</th>{% endif %}
+      <th>标题</th><th>状态</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.created_at }}</td>
+      <td>{% if box == 'inbox' %}{{ r.from_name }}{% else %}{{ r.to_name or '—' }}{% endif %}</td>
+      <td><a href="{{ url_for('msg.detail', mid=r.id) }}">{{ r.title }}</a></td>
+      <td>
+        {% if box == 'inbox' %}
+          {% if r.is_read %}<span class="sub">已读</span>{% else %}<span class="badge">未读</span>{% endif %}
+        {% else %}已发送{% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="empty">还没有消息</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

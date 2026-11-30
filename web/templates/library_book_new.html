@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}新增图书{% endblock %}
+{% block content %}
+<h1>新增图书</h1>
+<div class="card narrow">
+  <form method="post" action="{{ url_for('library.book_new') }}" class="form">
+    <label>ISBN（13 位数字）<input type="text" name="isbn" maxlength="13"
+           value="{{ form.isbn or '' }}" required></label>
+    <label>书名<input type="text" name="title" value="{{ form.title or '' }}" required></label>
+    <label>作者<input type="text" name="author" value="{{ form.author or '' }}"></label>
+    <label>出版社<input type="text" name="publisher" value="{{ form.publisher or '' }}"></label>
+    <label>分类
+      <select name="category_id" required>
+        <option value="">请选择</option>
+        {% for c in categories %}
+          <option value="{{ c.id }}" {% if form.category_id == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>单价<input type="number" name="price" step="0.01" min="0" value="{{ form.price or '0' }}"></label>
+    <label>馆藏数量<input type="number" name="stock_total" min="1" value="{{ form.stock_total or '1' }}" required></label>
+    <button type="submit" class="primary">入库</button>
+    <a class="btn-link" href="{{ url_for('library.books') }}">返回列表</a>
+  </form>
+</div>
+{% endblock %}

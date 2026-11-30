@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}预约管理{% endblock %}
+{% block content %}
+<h1>预约管理</h1>
+
+<form class="filters" method="get" action="{{ url_for('library.reserves') }}">
+  <select name="status">
+    <option value="1" {% if status == 1 %}selected{% endif %}>待取</option>
+    <option value="2" {% if status == 2 %}selected{% endif %}>已取消</option>
+    <option value="3" {% if status == 3 %}selected{% endif %}>已满足</option>
+  </select>
+  <button type="submit" class="primary">筛选</button>
+  <span class="count">共 {{ rows|length }} 条</span>
+</form>
+
+{% set arrived = rows|selectattr('arrived')|list %}
+{% if arrived %}
+<div class="tip">
+  有 {{ arrived|length }} 条预约的书已到馆，可以提醒对应读者来借：{{ arrived|map(attribute='reader_name')|join('、') }}。
+</div>
+{% endif %}
+
+<table>
+  <thead><tr><th>编号</th><th>书名</th><th>读者</th><th>排队</th><th>当前库存</th><th>状态</th><th>预约时间</th><th>操作</th></tr></thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.id }}</td>
+      <td>{{ r.title }}</td>
+      <td>{{ r.reader_name }}（{{ r.reader_no }}）</td>
+      <td>
+        {% if r.queue %}<b>{{ r.queue }}</b> / {{ r.waiting_total }}
+        {% else %}—{% endif %}
+      </td>
+      <td>{% if r.stock_available > 0 %}<span class="ok">{{ r.stock_available }}</span>{% else %}<span class="warn">0</span>{% endif %}</td>
+      <td>
+        {% if r.status == 1 %}
+          {% if r.arrived %}<span class="ok">已到书</span>{% else %}待取{% endif %}
+        {% elif r.status == 2 %}已取消{% else %}已满足{% endif %}
+      </td>
+      <td>{{ r.created_at }}</td>
+      <td>
+        {% if r.status == 1 %}
+          <form class="inline" method="post"
+                action="{{ url_for('library.cancel_reserve', reserve_id=r.id) }}">
+            <button type="submit">取消</button>
+          </form>
+        {% else %}—{% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" class="empty">没有符合条件的预约</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

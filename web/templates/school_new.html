@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}新增学生{% endblock %}
+{% block content %}
+<h1>新增学生</h1>
+<div class="card narrow">
+  <form method="post" action="{{ url_for('school.student_new') }}" class="form">
+    <label>学号（13 位数字）<input type="text" name="student_no" maxlength="13"
+           value="{{ form.student_no or '' }}" required></label>
+    <label>姓名<input type="text" name="name" maxlength="20" value="{{ form.name or '' }}" required></label>
+    <label>性别
+      <select name="gender">
+        <option value="男" {% if form.gender == '男' %}selected{% endif %}>男</option>
+        <option value="女" {% if form.gender == '女' %}selected{% endif %}>女</option>
+      </select>
+    </label>
+    <label>出生日期<input type="date" name="birth_date" value="{{ form.birth_date or '' }}"></label>
+    <label>班级
+      <select name="class_id" required>
+        <option value="">请选择</option>
+        {% for c in classes %}
+          <option value="{{ c.id }}" {% if form.class_id == c.id|string %}selected{% endif %}>{{ c.label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>入学日期<input type="date" name="enroll_date"
+           value="{{ form.enroll_date or '2025-09-01' }}" required></label>
+
+    <label class="check-line">
+      <input type="checkbox" name="create_account" value="1"
+             {% if form.create_account %}checked{% endif %}>
+      同时创建这个学生的登录账号（学号自动绑定）
+    </label>
+    <label>登录账号（4~20 个字符）<input type="text" name="account_username"
+           value="{{ form.account_username or '' }}" autocomplete="off"></label>
+    <label>账号密码（至少 6 位，留空默认 123456）<input type="password" name="account_password"
+           autocomplete="new-password"></label>
+
+    <button type="submit" class="primary">保存</button>
+    <a class="btn-link" href="{{ url_for('school.students') }}">返回列表</a>
+  </form>
+</div>
+{% endblock %}

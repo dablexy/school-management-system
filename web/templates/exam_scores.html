@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}录入成绩 · {{ detail.info.name }}{% endblock %}
+{% block content %}
+<h1>录入成绩 <small>{{ detail.info.name }} · {{ detail.info.student_no }}</small></h1>
+
+<div class="card">
+  <h2>批量录入（一门课一行，留空表示这次不录）</h2>
+  <form method="post" action="{{ url_for('exam.scores', student_no=detail.info.student_no) }}">
+    <input type="hidden" name="batch" value="1">
+    <div class="grid-form">
+      <label>学期<input type="text" name="batch_term" value="{{ default_term }}" required></label>
+      <label>考试类型
+        <select name="batch_exam_type">
+          <option value="1">期末</option>
+          <option value="2">补考</option>
+          <option value="3">重修</option>
+        </select>
+      </label>
+      <label>考试日期<input type="date" name="batch_exam_date"></label>
+    </div>
+
+    <table>
+      <thead><tr><th>课程号</th><th>课程名</th><th>已有成绩</th><th>本次分数</th></tr></thead>
+      <tbody>
+        {% for c in courses %}
+        <tr>
+          <td>{{ c.course_no }}</td>
+          <td>{{ c.name }}</td>
+          <td>
+            {% for s in detail.scores if s.course_no == c.course_no %}
+              <span class="tag">{{ s.term }} · {{ '期末' if s.exam_type == 1 else ('补考' if s.exam_type == 2 else '重修') }} · {{ s.score if s.score is not none else '缺考' }}</span>
+            {% else %}
+              <span class="muted">尚未录入</span>
+            {% endfor %}
+          </td>
+          <td><input type="number" name="score_{{ c.id }}" step="0.01" min="0" max="100" placeholder="0~100"></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="hint">同一学期 + 同一考试类型下已存在的组合会自动跳过，不会覆盖。</p>
+    <button type="submit" class="primary">批量保存</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>单条录入</h2>
+  <form method="post" action="{{ url_for('exam.scores', student_no=detail.info.student_no) }}"
+        class="form grid-form">
+    <label>课程
+      <select name="course_id" required>
+        <option value="">请选择</option>
+        {% for c in courses %}
+          <option value="{{ c.id }}">{{ c.course_no }} {{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>学期<input type="text" name="term" value="{{ default_term }}" required></label>
+    <label>考试类型
+      <select name="exam_type">
+        <option value="1">期末</option>
+        <option value="2">补考</option>
+        <option value="3">重修</option>
+      </select>
+    </label>
+    <label>分数（0~100，留空表示缺考）
+      <input type="number" name="score" step="0.01" min="0" max="100">
+    </label>
+    <label>考试日期<input type="date" name="exam_date"></label>
+    <label class="submit"><button type="submit" class="primary">保存</button></label>
+  </form>
+</div>
+
+<h2>已有成绩</h2>
+<table>
+  <thead><tr><th>学期</th><th>课程号</th><th>课程名</th><th>考试类型</th><th>成绩</th><th>日期</th></tr></thead>
+  <tbody>
+    {% for s in detail.scores %}
+    <tr>
+      <td>{{ s.term }}</td>
+      <td>{{ s.course_no }}</td>
+      <td>{{ s.course_name }}</td>
+      <td>{% if s.exam_type == 1 %}期末{% elif s.exam_type == 2 %}补考{% else %}重修{% endif %}</td>
+      <td>{{ s.score if s.score is not none else '缺考' }}</td>
+      <td>{{ s.exam_date or '—' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="empty">还没有成绩</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

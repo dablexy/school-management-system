@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}个人中心{% endblock %}
+{% block content %}
+<h1>个人中心</h1>
+
+<div class="panel">
+  <div><span class="k">用户名</span>{{ user.username }}</div>
+  <div><span class="k">姓名</span>{{ user.real_name }}</div>
+  <div><span class="k">身份</span>{{ ROLE_LABELS[user.role] }}</div>
+  <div><span class="k">学号</span>{{ user.student_no or '—' }}</div>
+  <div><span class="k">读者号</span>{{ user.reader_no or '未绑定' }}</div>
+</div>
+
+{% if reader %}
+<div class="tip">
+  已绑定图书馆读者：{{ reader.reader_no }} · {{ reader.name }} ·
+  {{ '学生' if reader.reader_type == 1 else '教师' }}，最多可借 {{ reader.max_borrow }} 本。
+  {% if user.role in (2, 3) %}<a href="{{ url_for('me.loans') }}">去看我的借阅</a>{% endif %}
+</div>
+{% endif %}
+
+<div class="cols">
+  <div class="card">
+    <h2>修改密码</h2>
+    <form method="post" action="{{ url_for('me.change_password') }}" class="form">
+      <label>原密码<input type="password" name="old_password" required></label>
+      <label>新密码（至少 6 位）<input type="password" name="new_password" required></label>
+      <button type="submit" class="primary">保存</button>
+    </form>
+  </div>
+
+  {% if user.role in (2, 3) %}
+  <div class="card">
+    <h2>绑定读者号</h2>
+    <p class="hint">
+      {% if user.role == 3 %}学生账号请绑定 S 开头的读者号，例如 S20230001。{% else %}教师账号请绑定 T 开头的读者号，例如 T20230001。{% endif %}
+      绑定后可以在图书模块自助借书、查自己的借阅与逾期。
+    </p>
+    <form method="post" action="{{ url_for('me.bind_reader') }}" class="form">
+      <label>读者号<input type="text" name="reader_no" maxlength="9"
+             value="{{ user.reader_no or '' }}" placeholder="S20230001" required></label>
+      <button type="submit" class="primary">{{ '更换绑定' if user.reader_no else '绑定' }}</button>
+    </form>
+  </div>
+  {% endif %}
+
+  {% if user.role == 2 %}
+  <div class="card">
+    <h2>绑定教师身份</h2>
+    <p class="hint">
+      {% if my_teacher %}
+        当前绑定：{{ my_teacher.name }}（{{ my_teacher.teacher_no }}，{{ my_teacher.title or '—' }}）。
+        成绩模块只显示你任教课程的数据。
+      {% else %}
+        绑定后成绩模块只统计你带的课，并且只能录入自己课程的成绩。
+      {% endif %}
+    </p>
+    <form method="post" action="{{ url_for('me.bind_teacher') }}" class="form">
+      <label>选择教师
+        <select name="teacher_id" required>
+          <option value="">请选择</option>
+          {% for t in teachers %}
+            <option value="{{ t.id }}" {% if user.teacher_id == t.id %}selected{% endif %}>
+              {{ t.teacher_no }} {{ t.name }}{% if t.title %}（{{ t.title }}）{% endif %}
+            </option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="submit" class="primary">{{ '更换绑定' if my_teacher else '绑定' }}</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

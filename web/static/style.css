@@ -1,0 +1,457 @@
+/* style.css —— 校园管理系统的统一样式 */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  color: #24303c;
+  background: #f4f6f9;
+  font-size: 14px;
+}
+
+a { color: #1f5f9e; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ==================== 顶栏 ==================== */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
+  height: 56px;
+  background: #16324a;
+  color: #fff;
+  /* 跟着页面滚动固定在顶部，长表格往下翻时导航一直可用 */
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+}
+.topbar .brand a {
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+  letter-spacing: 1px;
+}
+.topbar nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.topbar nav a { color: #d6e4f0; }
+.topbar nav a:hover { color: #fff; text-decoration: none; }
+.topbar .who { margin-left: auto; color: #cfe0ee; }
+.topbar .who em {
+  font-style: normal;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #2a5170;
+  font-size: 12px;
+}
+.topbar .logout { color: #ffd9a0; }
+
+/* ==================== 主体 ==================== */
+main {
+  max-width: 1120px;
+  margin: 24px auto 60px;
+  padding: 0 20px;
+}
+
+h1 { font-size: 22px; margin: 0 0 6px; }
+h1 small { font-size: 13px; color: #6b7b8c; font-weight: normal; margin-left: 8px; }
+h2 { font-size: 16px; margin: 26px 0 10px; color: #16324a; }
+.sub { color: #6b7b8c; margin: 0 0 18px; }
+
+/* ==================== 提示条 ==================== */
+.flashes { margin-bottom: 16px; }
+.flash {
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  border-left: 4px solid #999;
+  background: #fff;
+}
+.flash.ok { border-color: #2e9e6b; background: #eaf7f0; color: #1c6b48; }
+.flash.warn { border-color: #d98324; background: #fdf3e5; color: #8a5a12; }
+
+/* ==================== 卡片 / 表单 ==================== */
+.card {
+  background: #fff;
+  border: 1px solid #e1e7ee;
+  border-radius: 8px;
+  padding: 20px 22px;
+}
+.card.narrow { max-width: 420px; margin: 40px auto; }
+
+.form label { display: block; margin-bottom: 14px; }
+.form label span, .form label { color: #42536a; }
+.form input, .form select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 9px 10px;
+  border: 1px solid #cdd6e0;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+}
+.form input:focus, .form select:focus { outline: none; border-color: #2563eb; }
+
+button, .primary {
+  padding: 9px 18px;
+  border: 1px solid #cdd6e0;
+  border-radius: 6px;
+  background: #fff;
+  color: #24303c;
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+}
+button:hover { background: #f0f4f9; }
+.primary {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+.primary:hover { background: #1d4ed8; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+
+.hint { color: #6b7b8c; font-size: 12px; line-height: 1.7; }
+
+/* ==================== 首页磁贴 ==================== */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+}
+.tile {
+  display: block;
+  background: #fff;
+  border: 1px solid #e1e7ee;
+  border-radius: 10px;
+  padding: 18px 20px;
+  text-decoration: none;
+  color: inherit;
+  transition: .15s;
+}
+.tile:hover {
+  border-color: #2563eb;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, .12);
+  text-decoration: none;
+}
+.tile h3 { margin: 0 0 8px; font-size: 16px; color: #16324a; }
+.tile p { margin: 0; color: #6b7b8c; line-height: 1.6; }
+
+/* ==================== 表格 ==================== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid #e1e7ee;
+  border-radius: 8px;
+  overflow: hidden;
+}
+th, td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid #edf1f6;
+}
+th { background: #f7f9fc; font-weight: 600; color: #42536a; }
+tbody tr:hover { background: #fafcff; }
+tbody tr:last-child td { border-bottom: none; }
+.empty { text-align: center; color: #9aa7b6; padding: 26px; }
+.ok { color: #1c6b48; }
+.warn { color: #b5560c; }
+
+/* ==================== 筛选栏 ==================== */
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 14px 0 14px;
+}
+.filters input[type=text], .filters select {
+  padding: 8px 10px;
+  border: 1px solid #cdd6e0;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+}
+.filters .chk { display: flex; align-items: center; gap: 6px; color: #42536a; }
+.count { margin-left: auto; color: #6b7b8c; font-size: 13px; }
+.tip {
+  background: #eef4fb;
+  border-left: 3px solid #2563eb;
+  padding: 8px 12px;
+  color: #33506d;
+  border-radius: 4px;
+  margin-bottom: 14px;
+}
+
+/* ==================== 详情 ==================== */
+.panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px 24px;
+  background: #fff;
+  border: 1px solid #e1e7ee;
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin: 14px 0;
+}
+.panel .k {
+  color: #8b98a8;
+  display: inline-block;
+  min-width: 46px;
+  margin-right: 8px;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0;
+}
+.stat {
+  flex: 1 1 110px;
+  background: #fff;
+  border: 1px solid #e1e7ee;
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.stat b { display: block; font-size: 22px; color: #16324a; }
+.stat b small.unit { font-size: 12px; color: #6b7b8c; margin-left: 3px; font-weight: normal; }
+.stat span { color: #6b7b8c; font-size: 12px; }
+
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  margin: 1px 4px 1px 0;
+  border-radius: 10px;
+  background: #eef2f7;
+  color: #4a5b6e;
+  font-size: 12px;
+}
+.muted { color: #9aa7b6; font-size: 12px; }
+
+/* ==================== 分页 ==================== */
+.pager {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin: 18px 0;
+  color: #6b7b8c;
+}
+
+/* ==================== 补充组件 ==================== */
+.cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 18px;
+  margin: 16px 0;
+}
+.cols > div > h2 { margin-top: 0; }
+
+.btn-link {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid #cdd6e0;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 14px;
+  color: #24303c;
+  text-decoration: none;
+}
+.btn-link:hover { background: #f0f4f9; text-decoration: none; }
+
+button.danger {
+  border-color: #e0b4b4;
+  color: #a53131;
+  background: #fff;
+}
+button.danger:hover { background: #fdf0f0; }
+
+.grid-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0 16px;
+  align-items: end;
+}
+.grid-form label.submit { display: flex; align-items: flex-end; }
+
+.self { color: #6b7b8c; font-style: normal; font-size: 12px; }
+.ops { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+pre.report {
+  background: #0f2233;
+  color: #d8e6f2;
+  padding: 18px 20px;
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.7;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 13px;
+}
+
+/* ==================== 横向条形图（纯 CSS，无外部依赖） ==================== */
+.chart {
+  background: #fff;
+  border: 1px solid #e1e7ee;
+  border-radius: 8px;
+  padding: 14px 18px;
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 190px 1fr 190px;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+}
+.bar-label { color: #42536a; font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+.bar-track {
+  height: 14px;
+  background: #eef2f7;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2563eb, #4b9be8);
+  border-radius: 7px;
+  transition: width .3s;
+}
+.bar-fill.soft { background: linear-gradient(90deg, #2e9e6b, #6fc79b); }
+.bar-value { color: #6b7b8c; font-size: 12px; text-align: right; }
+
+/* 箱线图：横轴 0~100 分，所有元素按百分比定位 */
+.box-row {
+  display: grid;
+  grid-template-columns: 190px 1fr 190px;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+}
+.box-track {
+  position: relative;
+  height: 26px;
+  background: #f7f9fc;
+  border-radius: 6px;
+  border: 1px solid #eef2f7;
+}
+.box-whisker {
+  position: absolute;
+  top: 50%;
+  height: 2px;
+  background: #9fb2c8;
+  transform: translateY(-50%);
+}
+.box-body {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  border-radius: 4px;
+  background: rgba(37, 99, 235, 0.35);
+  border: 1px solid #2563eb;
+}
+.box-median {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  width: 2px;
+  background: #d97706;
+  transform: translateX(-1px);
+}
+
+.inline { display: inline-flex; gap: 6px; align-items: center; }
+.inline input[type=text] {
+  padding: 6px 8px;
+  border: 1px solid #cdd6e0;
+  border-radius: 5px;
+  font-size: 13px;
+  font-family: inherit;
+}
+.inline button { padding: 6px 12px; font-size: 13px; }
+
+/* 跨学期趋势折线图 */
+.line-chart {
+  width: 100%;
+  max-width: 780px;
+  height: auto;
+  display: block;
+  margin: 8px 0 4px;
+  background: #fff;
+  border: 1px solid #e3e9f1;
+  border-radius: 8px;
+}
+.line-chart .grid { stroke: #eef2f7; stroke-width: 1; }
+.line-chart .pass-line { stroke: #f0b429; stroke-dasharray: 4 4; }
+.line-chart .axis { fill: #8b98a8; font-size: 12px; }
+.line-chart .value { fill: #2563eb; font-size: 12px; font-weight: 600; }
+.line-chart .value.pass { fill: #2e9e6b; }
+.line-chart .series.avg { fill: none; stroke: #2563eb; stroke-width: 2.5; }
+.line-chart .series.pass { fill: none; stroke: #2e9e6b; stroke-width: 2; stroke-dasharray: 6 5; }
+.line-chart .dot.avg { fill: #2563eb; }
+.line-chart .dot.pass { fill: #2e9e6b; }
+
+.legend {
+  color: #6b7b8c;
+  font-size: 12px;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+}
+.legend .swatch {
+  display: inline-block;
+  width: 14px;
+  height: 8px;
+  border-radius: 3px;
+  margin-right: 4px;
+}
+.swatch.avg { background: #2563eb; }
+.swatch.pass { background: #2e9e6b; }
+.swatch.grid60 { background: #f0b429; }
+.up { color: #2e9e6b; }
+
+.badge {
+  display: inline-block;
+  min-width: 16px;
+  padding: 0 4px;
+  margin-left: 4px;
+  border-radius: 9px;
+  background: #e04f4f;
+  color: #fff;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+}
+
+footer {
+  text-align: center;
+  color: #9aa7b6;
+  font-size: 12px;
+  padding: 20px 0 30px;
+}
+
+/* ==================== 窄屏适配 ==================== */
+@media (max-width: 760px) {
+  /* 导航在手机上会折行，吸顶时高度要跟着内容走 */
+  .topbar {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px 14px;
+  }
+  .topbar nav {
+    gap: 12px;
+    font-size: 14px;
+  }
+  .topbar .who { margin-left: 0; }
+  main { margin: 16px auto 40px; }
+}

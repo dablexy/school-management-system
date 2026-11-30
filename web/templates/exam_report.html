@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}成绩文本报表{% endblock %}
+{% block content %}
+<h1>成绩文本报表 <small>{{ term }}</small></h1>
+<div class="tip">
+  <a href="{{ url_for('exam.export', term=term) }}">下载 Excel（明细 / 汇总 / 总体指标三张表）</a>
+  · <a href="{{ url_for('exam.index', term=term) }}">返回分析看板</a>
+</div>
+<pre class="report">{{ text }}</pre>
+{% endblock %}

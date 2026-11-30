@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}我的成绩{% endblock %}
+{% block content %}
+<h1>我的成绩 <small>{{ detail.info.name }} · {{ detail.info.student_no }}</small></h1>
+
+<div class="filters">
+  <a class="btn-link" href="{{ url_for('exam.transcript', student_no=detail.info.student_no) }}">下载成绩单 PDF</a>
+</div>
+
+<div class="stats">
+  <div class="stat"><b>{{ detail.summary.valid_count }}</b><span>有效成绩</span></div>
+  <div class="stat"><b>{{ detail.summary.avg }}</b><span>平均分</span></div>
+  <div class="stat"><b>{{ detail.summary.pass_count }}</b><span>及格门数</span></div>
+</div>
+
+<h2>学期走势</h2>
+{% if term_rows|length == 1 %}
+<p class="sub">目前只有 {{ term_rows[0].term }} 一个学期的成绩，走势图只有一个点。</p>
+{% endif %}
+<div class="chart">
+  {% for t in term_rows %}
+  <div class="bar-row">
+    <span class="bar-label">{{ t.term }}</span>
+    <div class="bar-track"><div class="bar-fill" style="width: {{ t.avg }}%"></div></div>
+    <span class="bar-value">
+      {{ t.avg }} 分 · 及格 {{ t.pass_rate }}%
+      {% if t.delta is not none %}
+        {% if t.delta > 0 %}（<span class="up">+{{ t.delta }}</span>）{% elif t.delta < 0 %}（<span class="warn">{{ t.delta }}</span>）{% endif %}
+      {% endif %}
+    </span>
+  </div>
+  {% endfor %}
+</div>
+
+<table>
+  <thead><tr><th>学期</th><th>课程号</th><th>课程名</th><th>学分</th><th>考试类型</th><th>成绩</th></tr></thead>
+  <tbody>
+    {% for s in detail.scores %}
+    <tr>
+      <td>{{ s.term }}</td>
+      <td>{{ s.course_no }}</td>
+      <td>{{ s.course_name }}</td>
+      <td>{{ s.credit }}</td>
+      <td>{% if s.exam_type == 1 %}期末{% elif s.exam_type == 2 %}补考{% else %}重修{% endif %}</td>
+      <td>{{ s.score if s.score is not none else '缺考' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="empty">还没有成绩记录</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

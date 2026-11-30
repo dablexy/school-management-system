@@ -1,0 +1,45 @@
+﻿{% extends 'base.html' %}
+{% block title %}逾期清单 · 图书借阅{% endblock %}
+{% block content %}
+<h1>{{ '我的逾期' if mine else '逾期清单' }} <small>共 {{ summary['count'] }} 册</small></h1>
+<p class="sub">数据来自视图 <code>v_overdue</code>：逾期天数与预估罚金按当天日期实时计算（每天 0.20 元，单一记录上限 20 元）；实际还书时由存储过程 <code>sp_return_book</code> 落库到 <code>borrow.fine</code>。</p>
+
+<div class="stats">
+  <div class="stat"><b>{{ summary['count'] }}</b><span>逾期册数</span></div>
+  <div class="stat"><b>{{ summary['readers'] }}</b><span>涉及读者</span></div>
+  <div class="stat"><b>{{ summary['fine'] }}</b><span>预估罚金合计（元）</span></div>
+  <div class="stat"><b>{{ summary['max_days'] }}</b><span>最长逾期天数</span></div>
+</div>
+
+{% if not mine %}
+<div class="filters">
+  <a class="btn-link" href="{{ url_for('library.overdue_notices') }}">生成催还清单</a>
+  <a class="btn-link" href="{{ url_for('library.overdue_export') }}">导出 CSV</a>
+</div>
+{% endif %}
+
+<table>
+  <thead>
+    <tr><th>借阅编号</th><th>书名</th><th>读者号</th><th>姓名</th><th>联系方式</th>
+        <th>借出日期</th><th>应还日期</th><th>续借</th><th>逾期天数</th><th>预估罚金</th></tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.borrow_id }}</td>
+      <td>{{ r.title }}</td>
+      <td>{{ r.reader_no }}</td>
+      <td>{{ r.reader_name }}</td>
+      <td>{{ r.phone or '—' }}</td>
+      <td>{{ r.borrow_date }}</td>
+      <td>{{ r.due_date }}</td>
+      <td>{{ r.renew_count }} 次</td>
+      <td class="warn">{{ r.overdue_days }}</td>
+      <td>{{ r.fine_est }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="10" class="empty">当前没有逾期记录</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}课程与授课教师 · 学生信息{% endblock %}
+{% block content %}
+<h1>课程与授课教师 <small>{{ courses|length }} 门课</small></h1>
+<p class="sub">谁教哪门课在这里定。改完授课教师，教师端“我的课程”“成绩分析”和学生的课表都会跟着变。</p>
+
+<table>
+  <thead><tr><th>课程编号</th><th>课程名称</th><th>学分</th><th>当前教师</th><th>改为</th></tr></thead>
+  <tbody>
+    {% for c in courses %}
+    <tr>
+      <td>{{ c.course_no }}</td>
+      <td>{{ c.name }}</td>
+      <td>{{ c.credit }}</td>
+      <td>{{ c.teacher_name or '未配教师' }}</td>
+      <td>
+        <form method="post" class="form-inline">
+          <input type="hidden" name="course_id" value="{{ c.id }}">
+          <select name="teacher_id">
+            <option value="">（不配教师）</option>
+            {% for t in teachers %}
+            <option value="{{ t.id }}" {% if c.teacher_id == t.id %}selected{% endif %}>
+              {{ t.name }}（{{ t.teacher_no }}）
+            </option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="primary">保存</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
