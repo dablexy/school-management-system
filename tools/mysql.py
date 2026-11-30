@@ -1,9 +1,12 @@
+import os
+
 import pymysql
+
 conn = pymysql.connect(
     host='127.0.0.1',
     port=3306,
     user='root',
-    password='834677',       # 加引号：密码永远是字符串，哪怕全是数字
+    password=os.environ.get('DB_PASSWORD', ''),  # 从环境变量读，别把密码写进代码
     database='school_db',    # 不写会报 ERROR 1046 No database selected
     charset='utf8mb4',
 )

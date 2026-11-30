@@ -330,7 +330,7 @@ def close_all():
 #     host = '127.0.0.1',  #host:数据库地址，本机回环地址
 #     port = 3306,         #port:端口号
 #     user = 'root',       #user:登录账号
-#     password = '834677', #password:密码，必须是字符串，给证书 pymysql 做哈希会报错
+#     password = '你的MySQL密码', #password:密码，必须是字符串，给证书 pymysql 做哈希会报错
 #     charset = 'utf8mb4', #charset:客户端字符集，utf8mb4才支持完整中午呢与 emoji
 # )
 # DEFAULT_DB = 'school_db'  #模块级常量:不指定库名时的默认库
