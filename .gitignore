@@ -22,3 +22,7 @@ data/exports/
 
 # 备份的原 virtualenv .gitignore
 .gitignore.virtualenv.bak
+
+# 开发期一次性调试脚本（本地保留，不入库）
+ddd.py
+tools/smoke_web[0-9]*.py
