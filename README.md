@@ -34,7 +34,7 @@
    set DB_PASSWORD=你的MySQL密码
    set SECRET_KEY=随便一串字符串
    ```
-3. 建库建表：运行 `web/init_db.py`（或执行 `sql/` 下的脚本）
+3. 建库建表：运行 `web/init_db.py`（会按 `core/db.py` 的配置自动建库并建表）
 4. 启动：运行 `run_web.py`，浏览器访问 `http://127.0.0.1:5000`（局域网内可用本机 IP 访问）
 
 > 数据库默认 `127.0.0.1:3306`、用户 `root`、库名 `school_db`，可在 `core/db.py` 的 `BASE_CONFIG` 里调整。
