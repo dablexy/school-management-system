@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """web/app.py —— 应用工厂：装配蓝图、首页、错误处理"""
 
+import os
+
 from flask import Flask, render_template, redirect, url_for
 
 from core.errors import AppError
@@ -21,8 +23,8 @@ ROLE_LABELS = {1: '管理员', 2: '教师', 3: '学生', 4: '图书管理员'}
 
 def create_app():
     app = Flask(__name__, template_folder='templates', static_folder='static')
-    app.secret_key = 'course-project-secret-2026'
-    # session 是签名 cookie，必须给密钥；课程项目写在代码里即可，正式环境应放环境变量
+    app.secret_key = os.environ.get('SECRET_KEY', 'dev-only-secret')
+    # 密钥从环境变量 SECRET_KEY 读取；本地不设置时用开发用默认值，部署时务必配置
     app.config['MAX_CONTENT_LENGTH'] = 8 * 1024 * 1024
     # 上传文件最大 8MB，超出直接拒绝
 

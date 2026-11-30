@@ -11,6 +11,8 @@ core/db.py —— 数据库公共层：连接池 + 执行器 + 事务
 
 import queue
 # 标准库队列。Queue(maxsize) 是线程安全的先进先出容器，最适合当“空闲连接的存放处”
+import os
+# 读取环境变量，数据库密码不写进代码
 import threading
 # 线程模块，这里只用它的 Lock 来保护建池那段
 import time
@@ -34,8 +36,8 @@ BASE_CONFIG = {
     # MySQL 默认端口
     'user': 'root',
     # 用户名
-    'password': '834677',
-    # 密码必须是字符串！传整数会报 object supporting the buffer API required
+    'password': os.environ.get('DB_PASSWORD', ''),
+    # 密码从环境变量 DB_PASSWORD 读取，不写进仓库；本机运行前先设置这个变量
     'charset': 'utf8mb4',
     # 字符集，能存中文与表情符号，和建表时一致
 }
