@@ -26,6 +26,21 @@
 - 站内消息：发布、列表、已读状态与公告推送
 - 数据库访问统一走自建连接池（`core/db.py`），上层只调用 query / execute / transaction
 
+**界面预览**
+
+<p align="center">
+<img src="docs/screenshots/login.png" width="440" alt="登录页">&nbsp;
+<img src="docs/screenshots/admin-home.png" width="440" alt="管理员首页">
+<br>
+<img src="docs/screenshots/student-home.png" width="440" alt="学生首页">&nbsp;
+<img src="docs/screenshots/exam-analysis.png" width="440" alt="成绩分析">
+<br>
+<img src="docs/screenshots/trend.png" width="440" alt="跨学期趋势">&nbsp;
+<img src="docs/screenshots/loans.png" width="440" alt="借阅记录">
+</p>
+
+<p align="center"><sub>登录 · 管理员首页（角色入口 + 馆藏与分数段分布） · 学生首页（各科成绩条形图） · 成绩分析（箱线图 / 班级对比） · 跨学期趋势 · 借阅记录</sub></p>
+
 **运行方式**
 
 1. 安装依赖：`pip install flask pymysql`
